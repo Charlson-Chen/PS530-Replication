@@ -1,0 +1,279 @@
+---
+title: "Taiwan Recognition and the Allocation of Chinese Development Finance in Africa"
+author: "Yaxiang (Charlson) Chen"
+format:
+  html:
+    embed-resources: true
+    theme: none
+    toc: false
+execute:
+  echo: false
+params:
+  data: ""
+---
+
+```{r}
+#| label: replication
+#| include: false
+paths <- c(params$data, "dragon_fruits.dta", "sqx052_supp/dragon_fruits.dta")
+data_file <- paths[file.exists(paths)][1]
+if (is.na(data_file)) stop("Set params$data to the path to dragon_fruits.dta.")
+out <- "results"
+status <- system2(file.path(R.home("bin"), "Rscript"),
+                  c("--vanilla", "replication_rev8.R", shQuote(data_file), out))
+stopifnot(status == 0)
+wt <- read.csv(file.path(out, "twfe_summary.csv"))
+read_result <- function(name) {
+  read.csv(file.path(out, paste0(name, ".csv")), check.names = FALSE,
+           colClasses = "character")
+}
+numbers <- function(name) {
+  read.csv(file.path(out, paste0(name, ".csv")))
+}
+show_table <- function(x) {
+  x[] <- lapply(x, function(v) gsub("\n", "<br>", v))
+  knitr::kable(x, format = "html", row.names = FALSE, escape = FALSE)
+}
+```
+
+<style>
+body {max-width: 850px; margin: 3em auto; line-height: 1.45; font-family: "Times New Roman", serif;}
+h1,h2 {font-size: 1.2em;}
+table {font-size: .9em; width: 100%;}
+table tbody tr:nth-child(odd) td {background: #d5e1ef;}
+table td,table th {padding: .2em .45em !important; vertical-align: top;}
+td:first-child {font-weight:bold;}
+</style>
+
+## ABSTRACT
+
+Does diplomatic recognition of Taiwan shape the allocation of Chinese development finance in Africa? I replicate Dreher et al. (2018) using 644 recipient-year observations from 50 African countries between 2000 and 2012. I reproduce their finding that recognition of Taiwan is associated with lower Chinese financial commitments, particularly official development assistance (ODA). I then examine how this relationship varies across model specifications, individual recipients, and alternative recognition lags. The estimated ODA gap narrows considerably after accounting for recipient fixed effects. Only four countries change recognition status in the baseline sample, and the within-recipient estimates are sensitive to individual diplomatic transitions and the timing of measurement. These findings highlight the limited evidence available for identifying the causal relationship between diplomatic recognition and Chinese development finance.
+
+## 1. Introduction of the Paper
+
+Does recognition of Taiwan predict a wider financing gap for aid-like commitments than for other official flows? Dreher et al. (2018) distinguish highly concessional, development-oriented ODA-like commitments from other official finance. This distinction makes it possible to ask whether diplomatic alignment is more closely associated with the type of finance that resembles aid, and whether commercial conditions are more closely associated with other official flows. Aggregating the two can conceal those patterns. I mainly focus on recognition of Taiwan because it captures a specific diplomatic relationship and because China treats recognition as a condition of formal relations. At the same time, examining the relationship between Taiwan recognition and the allocation of Chinese development finance can assess the extent to which China's declared position that the Taiwan question is “at the heart of China's core interests” (Ministry of Foreign Affairs of the PRC 2025) is reflected in its development finance allocation.
+
+## 2. Results Selected for Replication
+
+I reproduce the ODA and OOF/vague regressions in Table 1, columns (2) and (3). I report all 13 coefficients in each column alongside the original estimates. But I focus only on 3 coefficients: Taiwan recognition, UN voting alignment, and oil production, because they capture the political and commercial interests central to the original study. I then compare the recognition coefficients across outcomes and examine which recipients drive the within-country ODA estimate.
+
+## 3. Research Design and Comparison
+
+The authors assemble an observational panel of African recipients, linking project-level Chinese financing commitments to annual measures of recipients’ diplomatic relationships, economic conditions, and institutions. Aggregating to the recipient-year gives the authors a consistent comparison across governments and across years, including years with zero recorded commitments. Measuring ODA-like and OOF/vague commitments for the same recipients and years makes it possible to ask whether the same political or commercial characteristic accompanies different financing patterns across the two flow categories.
+
+Recognition of Taiwan is a diplomatic indicator. Trade with China and pre-period oil production represent commercial considerations. Income, population, and disasters capture different dimensions of recipient need. Observing these characteristics together helps make rival explanations empirically distinguishable. For example, an oil association concentrated in OOF/vague is consistent with a commercial channel that would be harder to see in a single total-finance outcome.
+
+The baseline compares countries that differ in recognition status, as well as years in which a country’s status differs. The causal question would compare the same recipient in the same year under two possible prior-year recognition states, making the surrounding history and the timing of the hypothetical change explicit. Only one such trajectory is observed. A government could switch recognition while negotiating Chinese financing, changing leadership, or reorienting its economic policy. The adjusted association can therefore combine diplomacy, selection into recognition, and changes that accompany a diplomatic switch.
+
+The primary estimand is the coefficient on lagged Taiwan recognition in the linear projection of logged Chinese financial commitments on recognition, the authors’ covariates, and year indicators for the observed estimation sample. This quantity describes an adjusted association. The recipient fixed-effects extension changes the comparison by removing stable differences across recipients and examining the remaining variation in recognition within recipients over time. These specifications answer related but distinct descriptive questions.
+
+## 4. Adjustment and Estimation
+
+I focus on ODA as my primary outcome and use OOF/vague for comparison. I estimate the same OLS specification for each outcome:
+
+Yᵢₜ = α + β Taiwanᵢₜ₋₁ + Xᵢₜγ + λₜ + εᵢₜ
+
+Yᵢₜ denotes the log-transformed value of either ODA or OOF/vague commitments to recipient i in year t. Taiwanᵢₜ₋₁ indicates whether the recipient recognized Taiwan in the previous year. Xᵢₜ includes the remaining controls, and λₜ denotes year fixed effects. My primary coefficient of interest is β, which captures the adjusted difference in log commitments associated with Taiwan recognition.
+
+The political measures capture voting alignment, temporary Security Council membership, and diplomatic recognition. The trade, oil, and debt variables represent commercial exposure, resource interests, and creditworthiness. Polity and the Control of Corruption index describe recipient institutions. GDP per capita and population proxy for recipient need and size, disasters capture contemporaneous humanitarian need, and official English can capture differences in how readily projects enter English-language sources. Year indicators account for shocks shared across recipients in a given year. The oil indicator predates the estimation window and the disaster measure is contemporaneous. To account for potential competition among donors, Dreher et al. (2018, 188) regress lagged log official finance from Development Assistance Committee (DAC) donors on the other explanatory variables and year indicators. I include the residuals from this regression in both models.
+
+Table 1 uses pooled OLS with year fixed effects and recipient-clustered standard errors (Dreher et al. 2018, 188). The same-year comparison retains stable differences across recipients. This matters if durable geopolitical or institutional relationships are associated with both recognition and Chinese finance. Clustering changes the estimated uncertainty by permitting dependence across years within recipients. It leaves the OLS fitted values unchanged.
+
+## 5. What Population or Process Supports Inference?
+
+Each observation and each regression row is a recipient-year. The uncertainty calculations treat the recipient as the cluster. An imagined repetition would draw comparable recipient trajectories, each with its sequence of finance and covariates, over the same set of years. The standard errors allow dependence within a trajectory and rely on adequate independence across recipient trajectories after adjustment. The year indicators treat the observed calendar years as shared conditions. Regional spillovers or simultaneous changes in recognition policy could still produce cross-recipient dependence.
+
+The public replication file describes an observed group of African recipients during a particular period. The fitted associations describe the observed panel, and the p-values and intervals have a repeated-sampling or repeated-process interpretation under the working model and clustering assumptions. Applying the estimates to later years or other regions would require comparable diplomatic rules, financing instruments, and measurement. Applying them to an unobserved recognition trajectory would also require accounting for common causes and treating the timing and versions of a switch consistently.
+
+A common annual shift can be absorbed by year indicators. A regional shock affecting a subset of recipients, or competition for the same financing budget, could still link errors across countries. Recipient clustering would miss that dependence. It also cannot resolve selection into recognition.
+
+The recognition comparison has a further inferential constraint. Fifty recipients contribute information to the baseline regression, but only four undergo a recorded recognition change in the estimation sample. The conventional cluster intervals in the extension should be read alongside the results that omit individual switchers. The count of clusters by itself overstates how broad the direct evidence on diplomatic transitions is.
+
+## 6. Data, Sample, and Description
+
+AidData’s Chinese Official Finance to Africa Dataset, Version 1.2, covers 2000–2013 (Strange et al. 2017). The original Stata script restricts the Table 1 analysis to 2000–2012. The authors exclude 2013 because limited media coverage of recent projects may lead to underreporting. I retain their 2000–2012 estimation window. The released panel has 689 rows across 53 recipients in those years, of which 644 across 50 recipients enter both regressions. The 45 omissions reflect overlapping missing covariates, including Polity (28 rows), GDP per capita (15), debt/GDP (14), and trade (4). The time window follows the authors’ code. For both outcomes, recorded zeros remain in the analysis. I verified that the prepared outcome columns match ln(1 + amount in constant 2009 US dollars) to within 0.000001. There are 294 ODA zeros and 452 OOF/vague zeros in the common sample.
+
+Recognition is a binary prior-year measure. UN General Assembly alignment is the prior-year share of votes on which a recipient and China took the same position, on a 0–1 scale. The oil indicator records production in 1999. Seven recipients appear in the recognition group at least once, and four also appear in the other group. The sample contains 66 recognition observations. These counts are specific to the Table 1 estimation sample.
+
+**Table A. Sample characteristics by Taiwan recognition**
+
+```{r}
+#| label: table-a
+g <- numbers("groups")
+a <- data.frame(ifelse(g$recognition == 1, "Yes", "No"), g$rows, g$countries,
+                sprintf("%.1f%%", 100*g$positive), sprintf("%.2f", g$median_log))
+names(a) <- c("Recognized Taiwan in the prior year", "Recipient-years", "Recipients", "Positive ODA", "Median log ODA")
+show_table(a)
+```
+
+```{r}
+#| label: oda-distribution
+#| out-width: "100%"
+knitr::include_graphics(file.path(out, "oda_distribution.png"))
+```
+
+**Figure A. ODA by prior-year Taiwan recognition**
+
+Note. Each dot represents a recipient-year. Vertical spacing separates overlapping dots.
+
+Positive commitments occur in 4 of 66 recognition years and 346 of 578 other years, a gap of −53.8 percentage points. Mean log ODA is 1.05 versus 9.70. Each mean equals the positive share times the mean among positive observations (17.31 versus 16.20). The large raw gap thus comes from how often commitments appear. The four positive observations offer little basis for generalizing about amounts conditional on receipt.
+
+## 7. Replication of Table 1
+
+**Table B. Original and replicated ODA and OOF/vague estimates**
+
+```{r}
+#| label: table-b
+show_table(read_result("table_b"))
+```
+
+Note: Parentheses show two-sided p-values clustered by recipient. Values printed as 0.000 appear as <.001. Original R² values use two decimal places.
+
+All 26 coefficients and their p-values agree at the precision printed in the article. Compared with other recipients with comparable measured characteristics and in the same year, recognition is associated with 8.84 lower log units for ODA and 3.91 lower log units for OOF/vague. Because the outcomes include zeros and use ln (1 + amount), these are differences on the transformed scale and do not directly describe percentage differences in mean dollars.
+
+A ten-percentage-point increase in voting alignment corresponds to 0.50 higher log units of ODA and 0.44 higher log units of OOF/vague. The intervals for both slopes include zero. Oil production in 1999 corresponds to a 3.61-log-unit increase for OOF/vague, with a 95% interval from 1.05 to 6.17, while the ODA estimate of −0.42 is imprecise. The authors report a separate cross-equation Wald test for the difference in the Taiwan coefficients (Dreher et al. 2018, 189). I reproduce the two individual regression columns and assess the difference between their recognition coefficients using an additional outcome-difference regression.
+
+To compare the two slopes directly, I regress log ODA minus log OOF/vague on the same regressors using the same rows. This preserves the pairing of outcomes within recipients. The recognition contrast is −4.925 log units (95% recipient-clustered interval [−6.42, −3.43], p < .001). The gap is larger for ODA on the transformed scale.
+
+## 8. Sensitivity to Model Specification
+
+Do the observed economic and political differences between recipients account for the gap in Chinese ODA commitments? I begin with a regression of log ODA on Taiwan recognition alone. I then gradually introduce the explanatory variables used by Dreher et al. (2018, Table 1, column 2). I keep the same 644 observations across all specifications so that changes in the coefficient reflect changes in the model specification.
+
+**Table C. Taiwan recognition coefficients across ODA specifications**
+
+```{r}
+#| label: table-c
+tab_c <- read.csv(file.path(out, "table_c.csv"), check.names = FALSE)
+tab_c[[3]] <- sub("^-", "−", sprintf("%.2f", tab_c[[3]]))
+knitr::kable(tab_c, format = "html", align = c("c", "l", "r"), row.names = FALSE)
+```
+
+*Note.* Economic controls include trade with China, oil production, debt, GDP per capita and population. All models use the same 644 recipient-year observations.
+
+The unadjusted difference in log ODA between recipients that recognize Taiwan and those that do not is −8.65. Adding year fixed effects changes the coefficient to −8.43. Including economic controls brings it to −8.67. With all the explanatory variables used by Dreher et al. (2018), the coefficient is −8.84. The estimated gap changes little as I introduce these variables.
+
+I also examine whether the original results depend on year fixed effects. Removing them changes the Taiwan coefficient from −8.84 to −8.69 for ODA and from −3.91 to −3.71 for OOF/vague. The negative association persists in both cases.
+
+One possibility is that recipients recognizing Taiwan differ from other recipients in ways that the observed variables do not capture, such as their historical diplomatic relationships with China. I examine this possibility in the next section by adding recipient fixed effects.
+
+## 9. Extension and Rationale
+
+The authors also estimate a model with recipient fixed effects in their appendix. I extend their analysis by examining which countries contribute to the estimated recognition gap and how sensitive the estimate is to individual diplomatic transitions.
+
+I compare three estimates using the same 644 observations. The first is the unadjusted difference in mean log ODA. The second is the Table 1 estimate with observed covariates and year fixed effects. The third adds recipient fixed effects. Oil production in 1999 and English language status are absorbed by recipient fixed effects because they do not vary over time. Retaining the Table 1 DAC residual gives a coefficient of −5.631, nearly identical to the −5.628 I obtain when replicating Appendix Table D.7.
+
+Only four of the 50 recipients change recognition status during the estimation period. These four countries provide the within-recipient variation in recognition, while the remaining recipients help estimate common year effects and covariate slopes. With so few diplomatic transitions, an individual country could have considerable influence on the estimate. I therefore omit each recipient’s entire history in turn and compare the changes in the coefficient across the four switchers and the other 46 recipients.
+
+I also examine how individual recipient-years contribute to the two-way fixed-effects estimate. I regress lagged Taiwan recognition on the remaining covariates and both sets of fixed effects and use the residuals to calculate the weight assigned to each observation. Of the `r wt$recognition_years` recipient-years with lagged Taiwan recognition, `r wt$negative_weights` receive negative weights. These weights complicate the interpretation of the coefficient as an average causal effect when the effects of recognition differ across recipients or over time.
+
+Recipient fixed effects account for stable differences across countries. However, political and economic changes that coincide with a diplomatic transition may still influence Chinese financial commitments. The original specification measures Taiwan recognition one year before the commitment year. Diplomatic negotiations and financing decisions, however, may unfold over several years. Mao et al. (2023) use one-, three-, and five-year lags to examine short- and longer-term changes in bilateral aid allocation. I adopt the same lag intervals to assess whether the estimated association is sensitive to the timing of recognition measurement. I hold the estimation sample constant across specifications to limit changes in sample composition.
+
+## 10. Results of the Extension
+
+```{r}
+#| label: oda-estimates
+#| out-width: "100%"
+knitr::include_graphics(file.path(out, "oda_estimates.png"))
+```
+
+**Figure B. Taiwan recognition and ODA across models**
+
+Note: Bars show 95% confidence intervals clustered by recipient. The last four models include recipient and year fixed effects and omit one switcher each.
+
+The gap moves from −8.65 log units unadjusted to −8.84 in Table 1 and −5.63 with both sets of fixed effects. The 95% interval widens from [−11.09, −6.58] to [−10.24, −1.03]. The smaller point estimate is consistent with part of the pooled gap reflecting differences across recipients.
+
+**Table D. Recognition changes and ODA estimates by omitted recipient**
+
+```{r}
+#| label: table-d
+s <- numbers("switchers")
+s <- s[order(s$new_year), ]
+m <- numbers("leave_one_out")
+m <- m[match(paste("Omit", s$country), m$model), ]
+est <- sprintf("%.2f [%.2f, %.2f]", m$b, m$lo, m$hi)
+tab_d <- data.frame(s$country, s$new_year, paste(s$n_recognizes, "/", s$n_other),
+                    gsub("-", "−", est))
+names(tab_d) <- c("Recipient", "First outcome year with new status", "Observed years before / after", "ODA coefficient when omitted (95% CI)")
+show_table(tab_d)
+```
+
+Note: All four recipients stopped recognizing Taiwan. Years refer to changes in lagged status.
+
+Liberia, Senegal, Chad, and Malawi all leave the recognition group during the estimation window. The direct within-recipient comparisons therefore mostly speak to how commitments differ around the end of recognition in those four cases. The model has no observed switch in the opposite direction in this sample. All four omission estimates remain negative, ranging from −7.95 to −4.74. Omitting Chad makes the estimate more negative. Omitting Liberia, Malawi, or Senegal yields an interval that crosses zero.
+
+```{r}
+#| label: paths
+#| out-width: "100%"
+knitr::include_graphics(file.path(out, "paths.png"))
+```
+
+**Figure C. Log ODA around changes in Taiwan recognition**
+
+Note. Orange dots indicate recognition in the prior year. Dashed lines mark the first year coded as non-recognition. Liberia enters in 2001.
+
+The four positive observations in the recognition group occur in Liberia in 2004, Senegal in 2006, Chad in 2007 and Malawi in 2008. Each falls exactly one year before the lagged indicator changes. A commitment in that year could coincide with the diplomatic change itself. Annual records cannot establish which decision came first.
+
+```{r}
+#| label: influence
+#| out-width: "100%"
+knitr::include_graphics(file.path(out, "influence.png"))
+```
+
+**Figure D. ODA estimates omitting one recipient at a time**
+
+Note: Each dot represents one omission. The dashed line marks the full-sample estimate. The 46 non-switchers are staggered for readability.
+
+Chad, Liberia and Senegal produce the three largest absolute shifts among all 50 omissions. Removing Chad increases the coefficient’s magnitude by 41%. Chad records positive ODA in 2007, then none in 2008–2011. Its trajectory runs against a simple account of an immediate increase after recognition ends. Malawi’s omission shifts the slope by 0.42, less than omitting Eritrea (0.46) or Angola (0.43). Countries with constant status still affect the common adjustments.
+
+The timing of these diplomatic transitions raises a further question. How sensitive are the estimated associations to the choice of recognition lag? I compare one-, three-, and five-year lags of Taiwan recognition using a common sample of 599 recipient-years across 50 countries from 2001 to 2012. The five-year lag requires excluding observations from 2000, which accounts for the difference between the one-year estimates in Table E and Figure B.
+
+**Table E. Taiwan recognition and ODA by lag and fixed effects**
+
+```{r}
+#| label: table-e
+z <- subset(numbers("lag_results"), sample == "common" & outcome == "ODA")
+year <- z[!z$recipient_FE, ]
+both <- z[z$recipient_FE, ]
+stopifnot(identical(year$lag, both$lag))
+interval <- function(v) {
+  gsub("-", "−", sprintf("%.3f<br>[%.2f, %.2f]", v$b, v$lo, v$hi))
+}
+tab_e <- data.frame(paste(year$lag, ifelse(year$lag == 1, "year", "years")),
+                    interval(year), interval(both), year$switchers)
+names(tab_e) <- c("Lag", "Year only", "Recipient and year", "Switchers")
+show_table(tab_e)
+```
+
+Note: Brackets give 95% confidence intervals clustered by recipient. Switchers are countries whose lagged recognition indicator varies during the estimation period.
+
+With year effects alone, the estimated gap remains negative at every lag. Adding recipient effects changes the pattern. The slope moves from −5.71 at one year to −3.24 at three years and 0.18 at five years. Both longer-lag intervals include zero, and the five-year interval accommodates sizable differences in either direction.
+
+The same rows can capture different diplomatic transitions. The five-year specification adds the Central African Republic, Guinea-Bissau, Niger and South Africa to the switching group and loses Malawi. The estimates therefore describe sensitivity to when I measure recognition. They cannot tell us how long an aid response lasts after a diplomatic change.
+
+## 11. What the Replication Establishes
+
+The selected Table 1 results match at published precision. Recognition is associated with lower recorded commitments, especially for ODA. In the one-year lag specification, the negative ODA coefficient persists across all single-recipient omissions. Its magnitude and precision, however, depend on a small number of diplomatic transitions. The estimated association also depends on when I measure recognition. In the common sample of 599 recipient-years, the coefficient with recipient and year fixed effects moves from −5.71 at a one-year lag to 0.18 at a five-year lag. Different lags capture different diplomatic transitions, which limits what these estimates reveal about the duration of any financing response. All four observed changes in the baseline specification run in one direction. The panel therefore provides little evidence about what happens when a country begins recognizing Taiwan.
+
+This replication taught me that the number of observations alone can give a misleading impression of how much information supports an estimate. Although the regression includes 644 recipient-years, only four recipients change recognition status. Examining their individual trajectories helped me understand how the research design determines which comparisons contribute to an estimate and how much confidence those comparisons deserve.
+
+Project dates and independent records of negotiations would help distinguish commitments made before a diplomatic agreement from those made after it. The annual panel cannot separate an announcement, a formal commitment and a subsequent disbursement within the same year.
+
+## 12. Code Appendix and Repository
+
+The complete R code and documentation are available at [github.com/Charlson-Chen/PS530-Replication](https://github.com/Charlson-Chen/PS530-Replication). The script reproduces all reported analyses, tables, and figures in a single execution.
+```{r}
+#| label: code-appendix
+#| echo: true
+#| eval: false
+#| file: replication.R
+```
+
+## 13. References
+
+Dreher, Axel, Andreas Fuchs, Brad Parks, Austin M. Strange, and Michael J. Tierney. 2018. “Apples and Dragon Fruits: The Determinants of Aid and Other Forms of State Financing from China to Africa.” International Studies Quarterly 62 (1): 182–94. https://doi.org/10.1093/isq/sqx052.
+
+Mao, Wenhui, Kaci Kennedy McDade, Osondu Ogbuoji, Gavin Yamey, and Sarah Blodgett Bermeo. 2023. “Strategic Donor Behaviour and Country Vulnerability in Health Aid Transitions.” BMJ Global Health 8 (11). https://doi.org/10.1136/bmjgh-2023-012953.
+
+Ministry of Foreign Affairs of the PRC. 2025. “Wang Yi: Any Attempt at Blocking China’s Reunification Cause Is Doomed to Fail.” December 30. https://www.fmprc.gov.cn/eng/wjbzhd/202512/t20251231_11791360.html.
+
+Strange, Austin M., Axel Dreher, Andreas Fuchs, Bradley Parks, and Michael J. Tierney. 2017. “Tracking Underreported Financial Flows: China’s Development Finance and the Aid–Conflict Nexus Revisited.” Journal of Conflict Resolution 61 (5): 935–63. https://doi.org/10.1177/0022002715604363.
